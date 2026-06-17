@@ -1,0 +1,19 @@
+# Applications Engineering
+
+Sammelrepository fuer kleine Angular-Projekte. Jedes Projekt liegt in einem
+eigenen Unterordner mit eigener README, Test- und Build-Konfiguration.
+
+## Inhalt
+
+| Ordner        | Projekt                                                  |
+|---------------|----------------------------------------------------------|
+| `wetter-app/` | Wetter-Anzeige (Angular &amp; Ionic) auf Basis der OpenWeather-API |
+
+Weitere Aufgaben (z.&nbsp;B. Ampel) folgen jeweils als zusaetzlicher
+Unterordner mit eigener Doku.
+
+## Arbeiten mit dem Repo
+
+Voraussetzungen, Setup, Tests und Builds sind pro Projekt in der jeweiligen
+Unterordner-README beschrieben &ndash; siehe etwa
+[`wetter-app/README.md`](./wetter-app/README.md).
