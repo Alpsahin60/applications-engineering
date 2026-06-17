@@ -8,9 +8,10 @@ eigenen Unterordner mit eigener README, Test- und Build-Konfiguration.
 | Ordner        | Projekt                                                  |
 |---------------|----------------------------------------------------------|
 | `wetter-app/` | Wetter-Anzeige (Angular &amp; Ionic) auf Basis der OpenWeather-API |
+| `ampel/`      | Verkehrsampel als Zustandsautomat mit Defekt-, Auto- und Notfallmodus |
 
-Weitere Aufgaben (z.&nbsp;B. Ampel) folgen jeweils als zusaetzlicher
-Unterordner mit eigener Doku.
+Weitere Projekte folgen jeweils als zusaetzlicher Unterordner mit eigener
+Doku.
 
 ## Arbeiten mit dem Repo
 
