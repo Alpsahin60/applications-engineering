@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@angular/build": "^21.2.16",
-    "@angular/cli": "^21.2.16",
+    "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^21.2.0",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^4.1.9",
