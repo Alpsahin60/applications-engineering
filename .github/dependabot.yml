@@ -15,6 +15,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Major versions need a migration and are done by hand. Security updates
+    # are not affected by this rule.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /grade-calculator
     schedule:
@@ -24,6 +29,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Major versions need a migration and are done by hand. Security updates
+    # are not affected by this rule.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: npm
     directory: /wetter-app
     schedule:
@@ -33,3 +43,8 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # Major versions need a migration and are done by hand. Security updates
+    # are not affected by this rule.
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
