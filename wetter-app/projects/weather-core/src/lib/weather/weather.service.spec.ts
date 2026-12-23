@@ -56,9 +56,6 @@ describe('WeatherService', () => {
         expect(weather.feelsLikeCelsius).toBe(27.8);
         expect(weather.description).toBe('Bedeckt');
         expect(weather.iconCode).toBe('04d');
-        expect(weather.iconUrl).toBe(
-          'https://openweathermap.org/img/wn/04d@2x.png',
-        );
         expect(weather.humidityPercent).toBe(32);
         expect(weather.windSpeedMps).toBe(0.45);
         expect(weather.observedAt instanceof Date).toBeTrue();
@@ -152,6 +149,20 @@ describe('WeatherService', () => {
       .flush({}, { status: 500, statusText: 'Server Error' });
   });
 
+  it('reicht die eigene Meldung bei unvollstaendiger Antwort durch', (done) => {
+    service.getWeatherByQuery('Buchs,CH').subscribe({
+      next: () => done.fail(),
+      error: (err: WeatherError) => {
+        expect(err.kind).toBe('unknown');
+        expect(err.message).toContain('unvollständig');
+        done();
+      },
+    });
+    httpMock
+      .expectOne((r) => r.url === baseUrl)
+      .flush({ ...sampleResponse(), weather: [] });
+  });
+
   it('schreibt das erste Wort der Beschreibung gross', (done) => {
     service.getWeatherByQuery('Buchs,CH').subscribe({
       next: (w) => {
@@ -166,5 +177,29 @@ describe('WeatherService', () => {
       weather: [{ id: 802, main: 'Clouds', description: 'leicht bewoelkt', icon: '03d' }],
     };
     httpMock.expectOne((r) => r.url === baseUrl).flush(customised);
+  });
+});
+
+describe('WeatherService hinter dem Proxy', () => {
+  it('sendet ohne konfigurierten Schluessel kein appid', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: WEATHER_API_CONFIG,
+          useValue: { baseUrl: '/api/weather', defaultQuery: 'Buchs,CH' },
+        },
+      ],
+    });
+    TestBed.inject(WeatherService)
+      .getWeatherByQuery('Buchs,CH')
+      .subscribe({ error: () => undefined });
+
+    const req = TestBed.inject(HttpTestingController).expectOne(
+      (r) => r.url === '/api/weather',
+    );
+    expect(req.request.params.has('appid')).toBeFalse();
+    expect(req.request.params.get('q')).toBe('Buchs,CH');
   });
 });

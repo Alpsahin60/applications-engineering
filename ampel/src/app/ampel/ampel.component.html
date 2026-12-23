@@ -1,63 +1,40 @@
-<section class="ampel" aria-labelledby="ampel-titel">
-  <h2 id="ampel-titel" class="sr-only">Ampelanzeige</h2>
+<am-ampel-buehne
+  class="buehne"
+  [lampen]="lampen()"
+  [modus]="aktiverModus()"
+  [beschreibung]="beschreibung()"
+/>
 
-  <div
-    class="ampel__gehaeuse"
-    [attr.data-modus]="aktiverModus()"
-    [attr.aria-label]="'Aktuelle Phase: ' + phaseText()"
-    role="group"
-  >
-    @for (lampe of lampen(); track lampe.farbe) {
-      <am-lampe [farbe]="lampe.farbe" [an]="lampe.an" [defekt]="lampe.defekt" />
-    }
+<section class="tafel" aria-labelledby="tafel-titel">
+  <h2 id="tafel-titel" class="sr-only">Steuerung</h2>
+  <p class="sr-only" role="status">{{ ansage() }}</p>
+
+  <div class="status">
+    <p class="status__phase">{{ phaseText() }}</p>
+    <p class="status__modus">{{ modusText() }}</p>
   </div>
 
-  <div class="status" aria-live="polite">
-    <p class="status__phase">
-      <span class="status__label">Phase</span>
-      <span class="status__wert">{{ phaseText() }}</span>
-    </p>
-    <p class="status__modus">
-      <span class="status__label">Modus</span>
-      <span class="status__wert">{{ modusText() }}</span>
-    </p>
-  </div>
-
-  @if (hatDefekt()) {
-    <div class="meldung meldung--warnung" role="alert">
-      <p class="meldung__titel">Defekte Lampe erkannt</p>
-      <p class="meldung__text">
-        Eine oder mehrere Lampen leuchten nicht. Reparatur erforderlich.
-      </p>
-      <button
-        type="button"
-        class="taste taste--warnung"
-        (click)="onReparieren()"
+  <ol class="zyklus" aria-label="Phasenfolge">
+    @for (schritt of zyklus; track schritt.phase) {
+      <li
+        class="zyklus__schritt"
+        [class.zyklus__schritt--aktiv]="!notfallmodus() && schritt.phase === phase()"
+        [attr.aria-current]="!notfallmodus() && schritt.phase === phase() ? 'step' : null"
       >
-        Lampen reparieren
-      </button>
-    </div>
-  }
+        <span class="zyklus__ampel" aria-hidden="true">
+          @for (lampe of schritt.lampen; track lampe.farbe) {
+            <span class="zyklus__punkt" [attr.data-farbe]="lampe.an ? lampe.farbe : null"></span>
+          }
+        </span>
+        {{ schritt.name }}
+      </li>
+    }
+  </ol>
 
-  @if (zeigeManuelleSteuerung()) {
-    <div class="steuerung" aria-label="Manuelle Steuerung">
-      <button type="button" class="taste taste--primaer" (click)="onTick()">
-        Naechste Phase
-      </button>
-      <button type="button" class="taste" (click)="onAusschalten()">
-        Ampel ausschalten
-      </button>
-      <button type="button" class="taste" (click)="onDefektSimulieren()">
-        Defekt simulieren
-      </button>
-    </div>
-  }
-
-  <div class="modi" role="group" aria-label="Betriebsmodi">
+  <div class="gruppe" role="group" aria-label="Betriebsmodus">
     <button
       type="button"
-      class="taste taste--toggle"
-      [class.taste--aktiv]="automodus()"
+      class="taste"
       [attr.aria-pressed]="automodus()"
       (click)="onAutomodusToggle()"
     >
@@ -65,12 +42,38 @@
     </button>
     <button
       type="button"
-      class="taste taste--toggle"
-      [class.taste--aktiv]="notfallmodus()"
+      class="taste"
       [attr.aria-pressed]="notfallmodus()"
       (click)="onNotfallmodusToggle()"
     >
       Notfallmodus
     </button>
   </div>
+
+  @if (zeigeManuelleSteuerung()) {
+    <div class="gruppe" role="group" aria-label="Manuelle Steuerung">
+      <button type="button" class="taste taste--breit taste--primaer" (click)="onTick()">
+        Nächste Phase
+      </button>
+      <button type="button" class="taste" (click)="onAusschalten()">Ausschalten</button>
+      <button type="button" class="taste" (click)="onDefektSimulieren()">Defekt simulieren</button>
+    </div>
+  }
+
+  <div class="meldung" role="alert">
+    @if (hatDefekt()) {
+      <div class="defekt">
+        <p class="defekt__text"><strong>Lampe defekt.</strong> {{ defektText() }}</p>
+        <button type="button" class="taste taste--defekt" (click)="onReparieren()">
+          Lampen reparieren
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (buehne()?.dreiDMoeglich()) {
+    <button type="button" class="ansicht" (click)="buehne()?.ansichtUmschalten()">
+      {{ buehne()?.gewuenschteAnsicht() === '3d' ? 'Als 2D zeigen' : 'Als 3D-Szene zeigen' }}
+    </button>
+  }
 </section>

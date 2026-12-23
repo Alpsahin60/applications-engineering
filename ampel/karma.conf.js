@@ -7,6 +7,14 @@ module.exports = function (config) {
       require('karma-jasmine-html-reporter'),
       require('karma-coverage'),
     ],
+    customLaunchers: {
+      // Headless-Chrome stellt ohne GPU nur mit Software-Rendering WebGL bereit.
+      // Der Test der 3D-Szene braucht es, sonst wird er uebersprungen.
+      ChromeHeadlessWebgl: {
+        base: 'ChromeHeadless',
+        flags: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+      },
+    },
     reporters: ['progress', 'kjhtml'],
     port: 9876,
     colors: true,

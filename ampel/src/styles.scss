@@ -1,53 +1,34 @@
+@import '@fontsource/barlow-semi-condensed/latin-500.css';
+@import '@fontsource/barlow-semi-condensed/latin-600.css';
+
 :root {
   color-scheme: dark;
 
-  --farbe-hintergrund: #0b0d10;
-  --farbe-flaeche: #14181d;
-  --farbe-flaeche-hoch: #1c2026;
-  --farbe-rahmen: #2a2f37;
-  --farbe-text: #e6e9ee;
-  --farbe-text-leise: #9aa3ad;
-  --farbe-akzent: #4f8cff;
-  --farbe-warnung: #ff5b5b;
-  --farbe-fokus: #74a8ff;
+  --asphalt: #1c1f25;
+  --signalblau: #0b4594;
+  --umleitung: #f59a1b;
 
   --farbe-rot: #ff3b30;
-  --farbe-gelb: #ffd60a;
-  --farbe-gruen: #34c759;
-
-  --radius-klein: 8px;
-  --radius-mittel: 14px;
-  --radius-gross: 22px;
-
-  --schatten: 0 12px 32px rgba(0, 0, 0, 0.45);
-  --abstand-klein: 0.5rem;
-  --abstand-mittel: 1rem;
-  --abstand-gross: 1.75rem;
+  --farbe-gelb: #ffc20a;
+  --farbe-gruen: #18d088;
+  --farbe-warnung: #ff8a80;
 }
 
 * {
   box-sizing: border-box;
 }
 
-html,
 body {
   margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: radial-gradient(circle at top, #14181d 0%, var(--farbe-hintergrund) 65%) fixed;
-  color: var(--farbe-text);
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-button {
-  font-family: inherit;
+  background: var(--asphalt);
+  color: #fff;
+  font-family: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.45;
 }
 
 :focus-visible {
-  outline: 2px solid var(--farbe-fokus);
-  outline-offset: 2px;
-  border-radius: var(--radius-klein);
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }

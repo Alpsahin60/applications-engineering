@@ -1,79 +1,177 @@
-.wb-submit {
-  margin-top: 1rem;
-}
+@use '../../../../weather-core/styles/sky';
 
-.wb-panel {
-  margin-top: 1.25rem;
-}
+.wb-page {
+  @include sky.tokens;
 
-.wb-status {
+  position: absolute;
+  inset: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1.25rem 0;
-  color: var(--ion-color-medium);
-  text-align: center;
+  flex-direction: column;
+  color: var(--sky-ink);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
 }
 
-.wb-card {
-  margin-top: 0.5rem;
+ion-toolbar {
+  --background: transparent;
+  --color: var(--sky-ink);
+}
+
+ion-content {
+  --background: transparent;
+  --color: var(--sky-ink);
+}
+
+.wb-main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.625rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.wb-input {
+  --highlight-height: 0;
+  --highlight-color-valid: transparent;
+  --highlight-color-invalid: transparent;
+  --border-color: transparent;
+  --padding-start: 0;
+
+  font-size: 1.125rem;
+
+  // Feld, Hilfs- und Fehlertext rendert Ionic selbst, daher ausserhalb der
+  // Style-Kapselung.
+  ::ng-deep .input-wrapper {
+    padding-inline: 0.875rem;
+    border: 2px solid var(--sky-ink);
+    border-radius: 0.5rem;
+    background: #fff;
+    color: #14242f;
+  }
+
+  &.has-focus ::ng-deep .input-wrapper {
+    outline: 3px solid var(--sky-ink);
+    outline-offset: 2px;
+  }
+
+  ::ng-deep .input-bottom {
+    padding: 0.5rem 0 0;
+    border-top: 0;
+  }
+
+  ::ng-deep .input-bottom .helper-text {
+    color: var(--sky-ink);
+    font-size: 0.9375rem;
+  }
+
+  ::ng-deep .input-bottom .error-text {
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.5rem;
+    background: #8f1d14;
+    color: #fff;
+    font-size: 1rem;
+  }
+}
+
+.wb-submit {
+  --background: var(--sky-ink);
+  --background-activated: var(--sky-ink);
+  --background-hover: var(--sky-ink);
+  --color: var(--sky-top);
+  --border-radius: 0.5rem;
+  --box-shadow: none;
+
+  min-height: 3rem;
+  margin: 0.75rem 0 0;
+  font-weight: 650;
+
+  &.ion-focused {
+    outline: 3px solid var(--sky-ink);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+}
+
+.wb-error {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #8f1d14;
+  color: #fff;
+}
+
+.wb-loading {
+  min-height: 1.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.wb-stale {
+  opacity: 0.55;
+}
+
+.wb-place {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2.25rem, 11vw, 3.25rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
 }
 
 .wb-country {
-  color: var(--ion-color-medium);
-  font-weight: 400;
+  font-size: 0.4em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
-.wb-body {
+.wb-condition {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.625rem;
+  margin: 0.5rem 0 1.25rem;
+  font-size: 1.25rem;
 }
 
 .wb-icon {
-  width: 6.25rem;
-  height: 6.25rem;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
-.wb-readout {
-  display: grid;
-  gap: 0.25rem;
+.wb-scale {
+  height: 19rem;
 }
 
-.wb-temp {
-  margin: 0;
-  font-size: clamp(2.5rem, 10vw, 3.25rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1;
+.wb-facts {
+  margin: 1.5rem 0 0;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-top: 1px solid color-mix(in srgb, var(--sky-ink) 45%, transparent);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-.wb-unit {
-  font-size: 0.55em;
-  margin-left: 0.15em;
-  color: var(--ion-color-medium);
-}
-
-.wb-desc {
-  margin: 0;
-  color: var(--ion-color-medium);
-}
-
-.wb-meta {
+.wb-source {
   margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--ion-color-step-150);
+  font-size: 0.9375rem;
+
+  a {
+    color: inherit;
+  }
 }
 
-.wb-meta__label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ion-color-medium);
-}
-
-.wb-meta__value {
-  margin-top: 0.15rem;
-  font-weight: 600;
+.wb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,30 +1,29 @@
 /**
- * Test-Suite gegen den Library-Service `GradeCalculator`
- * (@tschuegge/angular-coding-resources).
+ * Test-Suite gegen die fehlerhafte Variante `GradeCalculatorFaulty`.
  *
- * Der Library-Service enthaelt ABSICHTLICH zwei Fehler, damit das Testen geuebt
- * werden kann. Diese Suite weist beide Fehler nach: die beiden Tests in
- * `describe('Aufgedeckte Fehler im Library-Service')` schlagen BEWUSST fehl
- * (RED). Genau dieser Fehlschlag ist der Beleg, dass die Tests die Maengel im
- * Service finden. Die korrigierte Variante wird in `grade-calculator-fixed.ts`
- * implementiert und in `grade-calculator-fixed.spec.ts` vollstaendig gruen
- * getestet.
+ * Die Variante enthaelt absichtlich zwei Fehler. Diese Suite weist beide nach:
+ * die beiden Tests in `describe('Aufgedeckte Fehler')` schlagen BEWUSST fehl
+ * (RED). Genau dieser Fehlschlag ist der Beleg, dass die Tests die Maengel
+ * finden. Die korrigierte Variante liegt in `grade-calculator-fixed.ts` und wird
+ * in `grade-calculator-fixed.spec.ts` vollstaendig gruen getestet.
+ *
+ * Aufruf: `npm run test:demo`. `npm run test:ci` laesst diese Datei aus.
  *
  * Schweizer Notenskala 1-6 (6 = Bestnote), gerundet auf 1/10:
- *   Note = Math.round(((pointsReached / pointsMaximum) * 5 + 1) * 10) / 10
+ *   Note = Math.round((50 * pointsReached) / pointsMaximum + 10) / 10
  *
  * Alle Tests folgen dem AAA-Pattern (Arrange / Act / Assert).
  */
 import { TestBed } from '@angular/core/testing';
-import { GradeCalculator } from '@tschuegge/angular-coding-resources';
+import { GradeCalculatorFaulty } from './grade-calculator-faulty';
 
-describe('GradeCalculator (Library-Service)', () => {
-  let gradeCalc: GradeCalculator;
+describe('GradeCalculatorFaulty', () => {
+  let gradeCalc: GradeCalculatorFaulty;
 
   beforeEach(() => {
     // Arrange (gemeinsam): Service ueber das DI-System beziehen
     TestBed.configureTestingModule({});
-    gradeCalc = TestBed.inject(GradeCalculator);
+    gradeCalc = TestBed.inject(GradeCalculatorFaulty);
   });
 
   describe('Smoke', () => {
@@ -90,7 +89,7 @@ describe('GradeCalculator (Library-Service)', () => {
     });
   });
 
-  describe('Aufgedeckte Fehler im Library-Service', () => {
+  describe('Aufgedeckte Fehler', () => {
     // ====== DIESE ZWEI TESTS SCHLAGEN ABSICHTLICH FEHL (RED) ======
 
     it('Fehler A: should throw when pointsMaximum is 0 (statt Division durch 0)', () => {
@@ -104,7 +103,7 @@ describe('GradeCalculator (Library-Service)', () => {
     it('Fehler B: should throw when pointsReached exceeds pointsMaximum (statt Note 7.0)', () => {
       // Arrange/Act/Assert
       // Soll: Error (mehr Punkte als Maximum ist unzulaessig)
-      // Ist:  Die Pruefung `pointsReached > pointsMaximum` ist auskommentiert
+      // Ist:  Die Pruefung `pointsReached > pointsMaximum` fehlt
       //       -> 120/100 liefert die ungueltige Note 7.0, KEIN Error -> Test wird ROT.
       expect(() => gradeCalc.calcGradeByPoints(120, 100)).toThrow();
     });

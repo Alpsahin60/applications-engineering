@@ -1,10 +1,10 @@
 /**
  * Test-Suite gegen die korrigierte Implementierung `GradeCalculatorFixed`.
  *
- * Es ist dieselbe Suite wie in `grade-calculator-test.spec.ts` (gegen den
- * Library-Service), erweitert um parametrisierte Tabellen-Tests, Property-Based-
+ * Es ist dieselbe Suite wie in `grade-calculator-test.spec.ts` (gegen die
+ * fehlerhafte Variante), erweitert um parametrisierte Tabellen-Tests, Property-Based-
  * Tests (fast-check) und eine Randwertanalyse. Hier sind ALLE Tests gruen -
- * insbesondere die beiden Faelle, die beim Library-Service rot sind (Fehler A
+ * insbesondere die beiden Faelle, die dort rot sind (Fehler A
  * und B), werfen jetzt korrekt einen Error.
  *
  * Alle Tests folgen dem AAA-Pattern (Arrange / Act / Assert).
@@ -86,7 +86,7 @@ describe('GradeCalculatorFixed', () => {
     });
   });
 
-  describe('Behobene Fehler (beim Library-Service rot, hier gruen)', () => {
+  describe('Behobene Fehler (gegen GradeCalculatorFaulty rot, hier gruen)', () => {
     it('Fehler A behoben: should throw when pointsMaximum is 0', () => {
       // Soll & Ist: Error wegen Division durch 0 (Guard `pointsMaximum <= 0`)
       expect(() => gradeCalc.calcGradeByPoints(0, 0)).toThrow();
@@ -126,6 +126,41 @@ describe('GradeCalculatorFixed', () => {
 
     it('sehr grosse Zahlen: 1_000_000/2_000_000 -> 3.5', () => {
       expect(gradeCalc.calcGradeByPoints(1_000_000, 2_000_000)).toBe(3.5);
+    });
+  });
+
+  describe('Nicht endliche Eingaben', () => {
+    it.each([
+      [Number.NaN, 100],
+      [50, Number.NaN],
+      [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY],
+      [50, Number.POSITIVE_INFINITY],
+      [Number.NEGATIVE_INFINITY, 100],
+    ])('should throw for %s/%s', (reached, max) => {
+      expect(() => gradeCalc.calcGradeByPoints(reached, max)).toThrow();
+    });
+  });
+
+  describe('Rundung an der Grenze', () => {
+    it('should return 4.5 for 69 of 100 points (rounding 4.45 -> 4.5)', () => {
+      // (69 / 100) * 5 + 1 ergibt binaer 4.449999... und damit faelschlich 4.4
+      expect(gradeCalc.calcGradeByPoints(69, 100)).toBe(4.5);
+    });
+
+    it('stimmt fuer alle ganzen Punktezahlen bis 300 mit exakter Ganzzahlrechnung ueberein', () => {
+      // Kaufmaennisch gerundet: floor(50p/max + 10 + 1/2), auf einen Nenner gebracht.
+      const abweichungen: string[] = [];
+      for (let max = 1; max <= 300; max++) {
+        for (let reached = 0; reached <= max; reached++) {
+          const zaehler = 100 * reached + 21 * max;
+          const nenner = 2 * max;
+          const expected = (zaehler - (zaehler % nenner)) / nenner / 10;
+          if (gradeCalc.calcGradeByPoints(reached, max) !== expected) {
+            abweichungen.push(`${reached}/${max}`);
+          }
+        }
+      }
+      expect(abweichungen).toEqual([]);
     });
   });
 

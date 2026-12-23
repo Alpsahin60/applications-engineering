@@ -1,0 +1,25 @@
+<div class="skala">
+  <div class="skala__band" aria-hidden="true">
+    @for (tick of ticks(); track tick.degrees) {
+      <span
+        class="skala__strich"
+        [class.skala__strich--fuenf]="tick.labelled"
+        [class.skala__strich--null]="tick.degrees === 0"
+        [style.top.%]="tick.offset"
+      >
+        @if (tick.labelled) {
+          <span class="skala__zahl">{{ degrees(tick.degrees) }}</span>
+        }
+      </span>
+    }
+  </div>
+
+  <p class="skala__gefuehlt" [style.top.%]="feelsLikeOffset()">
+    <span>gefühlt</span>
+    <strong>{{ degrees(feelsLike()) }}°</strong>
+  </p>
+
+  <p class="skala__gemessen">
+    {{ degrees(temperature()) }}<span class="skala__einheit">°C</span>
+  </p>
+</div>

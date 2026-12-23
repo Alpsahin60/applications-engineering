@@ -1,0 +1,22 @@
+<canvas
+  #leinwand
+  class="leinwand"
+  role="img"
+  [class.leinwand--sichtbar]="ansicht() === '3d'"
+  [attr.aria-label]="'3D-Ansicht der Ampel. ' + beschreibung()"
+  [attr.aria-hidden]="ansicht() === '3d' ? null : 'true'"
+  (webglcontextlost)="onKontextVerloren($event)"
+></canvas>
+
+@if (ansicht() === '2d') {
+  <div
+    class="gehaeuse"
+    role="group"
+    [attr.data-modus]="modus()"
+    [attr.aria-label]="beschreibung()"
+  >
+    @for (lampe of lampen(); track lampe.farbe) {
+      <am-lampe [farbe]="lampe.farbe" [an]="lampe.an" [defekt]="lampe.defekt" />
+    }
+  </div>
+}

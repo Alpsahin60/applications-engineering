@@ -1,93 +1,82 @@
-<ion-header translucent="true">
-  <ion-toolbar>
-    <ion-title>Wetter</ion-title>
-  </ion-toolbar>
-</ion-header>
+<div class="wb-page" [attr.data-sky]="sky()">
+  <ion-header class="ion-no-border">
+    <ion-toolbar>
+      <ion-title role="heading" aria-level="1">Wetter</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  <form (ngSubmit)="submit()" autocomplete="off">
-    <ion-item lines="full">
-      <ion-label position="stacked">Ort</ion-label>
-      <ion-input
-        type="text"
-        [formControl]="locationControl"
-        placeholder="z. B. Buchs,CH"
-        inputmode="search"
-        autocapitalize="words"
-        spellcheck="false"
-        enterkeyhint="search"
-      ></ion-input>
-    </ion-item>
-    <ion-button type="submit" expand="block" class="wb-submit">
-      Anzeigen
-    </ion-button>
-    <ion-note color="medium">
-      Tipp: Ort und Laendercode kombinieren (z. B. Zuerich,CH).
-    </ion-note>
-  </form>
+  <ion-content>
+    <div class="wb-main">
+      <form class="wb-form" [formGroup]="form" (ngSubmit)="submit()" autocomplete="off">
+        <ion-input
+          class="wb-input"
+          name="location"
+          type="text"
+          label="Ort"
+          labelPlacement="stacked"
+          formControlName="location"
+          [errorText]="inputError() ?? undefined"
+          helperText="Bei mehrdeutigen Namen mit Ländercode, zum Beispiel Zürich,CH."
+          autocapitalize="words"
+          [spellcheck]="false"
+          enterkeyhint="search"
+        />
+        <ion-button type="submit" expand="block" class="wb-submit">Anzeigen</ion-button>
+      </form>
 
-  <div class="wb-panel" aria-live="polite" aria-atomic="true">
-    @if (status() === 'loading') {
-      <div class="wb-status">
-        <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
-        <span>Lade Wetter fuer <strong>{{ pendingQuery() }}</strong>&hellip;</span>
-      </div>
-    } @else if (status() === 'error' && error(); as err) {
-      <ion-card color="danger" role="alert">
-        <ion-card-content>{{ err.message }}</ion-card-content>
-      </ion-card>
-    } @else if (status() === 'success' && weather(); as data) {
-      <ion-card class="wb-card">
-        <ion-card-header>
-          <ion-card-title>
-            {{ data.location }}<span class="wb-country">, {{ data.country }}</span>
-          </ion-card-title>
-          <ion-card-subtitle>
-            Stand: {{ data.observedAt | date: 'dd.MM.yyyy HH:mm' }}
-          </ion-card-subtitle>
-        </ion-card-header>
-        <ion-card-content>
-          <div class="wb-body">
-            <img
-              class="wb-icon"
-              [src]="data.iconUrl"
-              [alt]="'Symbol: ' + data.description"
-              width="100"
-              height="100"
-              loading="lazy"
-            />
-            <div class="wb-readout">
-              <p class="wb-temp">
-                <span>{{ data.temperatureCelsius | number: '1.0-1' }}</span>
-                <span class="wb-unit">&deg;C</span>
-              </p>
-              <p class="wb-desc">{{ data.description }}</p>
+      @if (error() && !inputError()) {
+        <p class="wb-error" role="alert">{{ error()?.message }}</p>
+      }
+
+      <p class="wb-loading" role="status">
+        @if (status() === 'loading') {
+          Lade Wetter für {{ pendingQuery() }}…
+        } @else if (status() === 'success' && weather(); as data) {
+          <span class="wb-sr-only">
+            {{ data.location }}: {{ data.temperatureCelsius }} °C, {{ data.description }}
+          </span>
+        }
+      </p>
+
+      @if (weather(); as data) {
+        <article [class.wb-stale]="status() === 'loading'">
+          <h2 class="wb-place">
+            {{ data.location }}
+            @if (data.country) {
+              <span class="wb-country">{{ data.country }}</span>
+            }
+          </h2>
+          <p class="wb-condition">
+            <wc-weather-icon class="wb-icon" [iconCode]="data.iconCode" />
+            {{ data.description }}
+          </p>
+          <wc-temperature-scale
+            class="wb-scale"
+            [temperature]="data.temperatureCelsius"
+            [feelsLike]="data.feelsLikeCelsius"
+          />
+          <dl class="wb-facts">
+            <div>
+              <dt>Luftfeuchtigkeit</dt>
+              <dd>{{ data.humidityPercent }} %</dd>
             </div>
-          </div>
-          <ion-grid class="wb-meta">
-            <ion-row>
-              <ion-col size="4" class="ion-text-center">
-                <div class="wb-meta__label">Gefuehlt</div>
-                <div class="wb-meta__value">
-                  {{ data.feelsLikeCelsius | number: '1.0-1' }} &deg;C
-                </div>
-              </ion-col>
-              <ion-col size="4" class="ion-text-center">
-                <div class="wb-meta__label">Luftfeuchte</div>
-                <div class="wb-meta__value">{{ data.humidityPercent }} %</div>
-              </ion-col>
-              <ion-col size="4" class="ion-text-center">
-                <div class="wb-meta__label">Wind</div>
-                <div class="wb-meta__value">
-                  {{ data.windSpeedMps | number: '1.0-1' }} m/s
-                </div>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
-        </ion-card-content>
-      </ion-card>
-    } @else {
-      <p class="wb-status">Noch keine Daten geladen.</p>
-    }
-  </div>
-</ion-content>
+            <div>
+              <dt>Wind</dt>
+              <dd>{{ data.windSpeedMps | number: '1.0-1' }} m/s</dd>
+            </div>
+            <div>
+              <dt>Gemessen</dt>
+              <dd>{{ data.observedAt | date: 'dd.MM.yyyy, HH:mm' }}</dd>
+            </div>
+          </dl>
+        </article>
+      } @else if (status() === 'error') {
+        <p>Noch keine Messwerte. Sobald ein Ort gefunden ist, erscheinen sie hier.</p>
+      }
+
+      <p class="wb-source">
+        Daten von <a href="https://openweathermap.org" rel="noopener">OpenWeather</a>
+      </p>
+    </div>
+  </ion-content>
+</div>

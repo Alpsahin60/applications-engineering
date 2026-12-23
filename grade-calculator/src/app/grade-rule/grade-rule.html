@@ -1,0 +1,59 @@
+<div class="rule" [class.empty]="position() === null" [style.--position]="position() ?? 0">
+  <p class="result" role="status">
+    @if (grade() !== null) {
+      <span class="sr-only">Note</span>
+      <span class="grade">{{ grade()!.toFixed(1) }}</span>
+      <span class="verdict">{{ verdict() }}</span>
+    } @else {
+      <span class="verdict">Keine Note, bitte Eingaben prüfen.</span>
+    }
+  </p>
+
+  <div class="body">
+    <div class="strip strip-points" aria-hidden="true">
+      <span class="name">Punkte</span>
+      <div class="scale">
+        @for (tick of points(); track tick.value) {
+          <span class="tick" [class.major]="tick.major" [style.left.%]="tick.position">
+            @if (tick.major) {
+              <span class="number">{{ tick.value }}</span>
+            }
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="strip strip-grades" aria-hidden="true">
+      <div class="scale">
+        @for (tick of gradeTicks; track tick.value) {
+          <span
+            class="tick"
+            [class.major]="tick.major"
+            [class.half]="tick.value % 1 === 0.5"
+            [style.left.%]="tick.position"
+          >
+            @if (tick.major) {
+              <span class="number">{{ tick.value }}</span>
+            }
+          </span>
+        }
+      </div>
+      <span class="name">Note</span>
+    </div>
+
+    @if (maximum() !== null) {
+      <input
+        class="slider"
+        type="range"
+        min="0"
+        step="0.5"
+        [max]="maximum()"
+        [value]="reached() ?? 0"
+        (input)="onInput($event)"
+        aria-label="Erreichte Punkte verschieben"
+        [attr.aria-valuetext]="(reached() ?? 0) + ' Punkte'"
+      />
+      <div class="cursor" aria-hidden="true"></div>
+    }
+  </div>
+</div>

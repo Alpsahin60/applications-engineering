@@ -1,13 +1,12 @@
 :host {
-  --lampe-groesse: 7.5rem;
   --lampe-farbe: #555;
   --lampe-leucht: #888;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--lampe-groesse);
-  height: var(--lampe-groesse);
+  width: var(--lampe-groesse, 7.5rem);
+  height: var(--lampe-groesse, 7.5rem);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #2a2f37 0%, #0d0f12 70%);
   box-shadow:
@@ -18,17 +17,17 @@
 
 :host([data-farbe='rot']) {
   --lampe-farbe: var(--farbe-rot);
-  --lampe-leucht: rgba(255, 59, 48, 0.55);
+  --lampe-leucht: rgb(255 59 48 / 55%);
 }
 
 :host([data-farbe='gelb']) {
   --lampe-farbe: var(--farbe-gelb);
-  --lampe-leucht: rgba(255, 214, 10, 0.55);
+  --lampe-leucht: rgb(255 194 10 / 55%);
 }
 
 :host([data-farbe='gruen']) {
   --lampe-farbe: var(--farbe-gruen);
-  --lampe-leucht: rgba(52, 199, 89, 0.55);
+  --lampe-leucht: rgb(24 208 136 / 55%);
 }
 
 .lampe__leuchte {
@@ -78,7 +77,7 @@
 
 .lampe__defekt-symbol {
   color: var(--farbe-warnung);
-  font-size: calc(var(--lampe-groesse) * 0.32);
+  font-size: calc(var(--lampe-groesse, 7.5rem) * 0.32);
   font-weight: 700;
   text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
 }

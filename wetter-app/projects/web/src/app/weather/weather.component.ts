@@ -1,89 +1,69 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
+  ElementRef,
   OnInit,
+  computed,
   inject,
-  signal,
+  viewChild,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
-  LastLocationStore,
-  WEATHER_API_CONFIG,
-  Weather,
-  WeatherError,
-  WeatherService,
+  TemperatureScaleComponent,
+  WeatherIconComponent,
+  WeatherSearch,
+  skyOf,
 } from 'weather-core';
-
-type Status = 'idle' | 'loading' | 'success' | 'error';
 
 @Component({
   selector: 'wb-weather',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    DatePipe,
+    DecimalPipe,
+    ReactiveFormsModule,
+    TemperatureScaleComponent,
+    WeatherIconComponent,
+  ],
   templateUrl: './weather.component.html',
   styleUrl: './weather.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [WeatherSearch],
 })
 export class WeatherComponent implements OnInit {
-  private readonly weatherService = inject(WeatherService);
-  private readonly lastLocation = inject(LastLocationStore);
-  private readonly config = inject(WEATHER_API_CONFIG);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly search = inject(WeatherSearch);
+  private readonly locationInput =
+    viewChild.required<ElementRef<HTMLInputElement>>('locationInput');
 
-  protected readonly locationControl = new FormControl<string>('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.minLength(2)],
+  protected readonly form = new FormGroup({
+    location: new FormControl('', { nonNullable: true }),
   });
 
-  protected readonly status = signal<Status>('idle');
-  protected readonly pendingQuery = signal<string>('');
-  protected readonly weather = signal<Weather | null>(null);
-  protected readonly error = signal<WeatherError | null>(null);
+  protected readonly status = this.search.status;
+  protected readonly pendingQuery = this.search.pendingQuery;
+  protected readonly weather = this.search.weather;
+  protected readonly error = this.search.error;
+
+  protected readonly sky = computed(() => {
+    const weather = this.weather();
+    return weather ? skyOf(weather.iconCode) : 'cloudy-day';
+  });
+
+  // Der Fehler gehoert nur dann zum Eingabefeld, wenn die Eingabe schuld ist.
+  protected readonly inputInvalid = computed(() => {
+    const kind = this.error()?.kind;
+    return kind === 'invalid-input' || kind === 'not-found';
+  });
 
   ngOnInit(): void {
-    const initial = this.lastLocation.load() ?? this.config.defaultQuery;
-    this.locationControl.setValue(initial, { emitEvent: false });
-    this.load(initial);
+    this.form.setValue({ location: this.search.start() });
   }
 
   protected submit(): void {
-    if (this.locationControl.invalid) {
-      this.error.set({
-        kind: 'invalid-input',
-        message: 'Bitte einen Ort mit mindestens zwei Zeichen eingeben.',
-      });
-      this.status.set('error');
-      return;
+    this.search.search(this.form.getRawValue().location);
+    if (this.error()) {
+      this.locationInput().nativeElement.focus();
     }
-    this.load(this.locationControl.value);
-  }
-
-  private load(query: string): void {
-    const trimmed = query.trim();
-    if (trimmed.length === 0) {
-      return;
-    }
-
-    this.pendingQuery.set(trimmed);
-    this.error.set(null);
-    this.status.set('loading');
-
-    this.weatherService
-      .getWeatherByQuery(trimmed)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (weather) => {
-          this.lastLocation.save(trimmed);
-          this.weather.set(weather);
-          this.status.set('success');
-        },
-        error: (error: WeatherError) => {
-          this.error.set(error);
-          this.status.set('error');
-        },
-      });
   }
 }

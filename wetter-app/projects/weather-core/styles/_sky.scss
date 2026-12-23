@@ -1,0 +1,25 @@
+@use "sass:list";
+
+// Farben nach Wetterlage. Web und Mobile binden dieselben Werte ein; jede
+// Kombination aus --sky-ink und beiden Verlaufsfarben erfuellt Kontrast AA.
+
+$skies: (
+  'clear-day': (#86c1e6, #d9edf6, #0c2436),
+  'clear-night': (#0f1b3d, #34467a, #ffffff),
+  'cloudy-day': (#a9b8c4, #dbe2e6, #14242f),
+  'cloudy-night': (#1b2434, #3d495c, #ffffff),
+  'rain': (#33444f, #546874, #ffffff),
+  'thunder': (#262a41, #4c4f69, #ffffff),
+  'snow': (#cfdde7, #f3f7f9, #14242f),
+  'fog': (#bfc4c5, #e2e4e2, #1c2526),
+);
+
+@mixin tokens {
+  @each $name, $colors in $skies {
+    &[data-sky='#{$name}'] {
+      --sky-top: #{list.nth($colors, 1)};
+      --sky-bottom: #{list.nth($colors, 2)};
+      --sky-ink: #{list.nth($colors, 3)};
+    }
+  }
+}

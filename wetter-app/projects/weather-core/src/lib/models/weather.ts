@@ -8,7 +8,6 @@ export interface Weather {
   readonly feelsLikeCelsius: number;
   readonly description: string;
   readonly iconCode: string;
-  readonly iconUrl: string;
   readonly humidityPercent: number;
   readonly windSpeedMps: number;
   readonly observedAt: Date;

@@ -8,8 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:demo": "ng test --watch=false",
-    "test:ci": "ng test --watch=false --include=src/app/grade-calculator-fixed.spec.ts",
-    "test:coverage": "ng test --watch=false --include=src/app/grade-calculator-fixed.spec.ts --coverage --coverage-include=src/app/grade-calculator-fixed.ts",
+    "test:ci": "ng test --watch=false --exclude=src/app/grade-calculator-test.spec.ts",
+    "test:coverage": "ng test --watch=false --exclude=src/app/grade-calculator-test.spec.ts --coverage",
     "lint": "ng lint"
   },
   "private": true,
@@ -21,7 +21,7 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
-    "@tschuegge/angular-coding-resources": "^2.1.1",
+    "@fontsource-variable/archivo": "5.3.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -39,5 +39,6 @@
     "typescript": "~5.9.2",
     "typescript-eslint": "8.59.2",
     "vitest": "^4.0.8"
-  }
+  },
+  "license": "MIT"
 }

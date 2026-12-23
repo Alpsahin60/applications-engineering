@@ -13,7 +13,10 @@
     "test:lib": "ng test weather-core --browsers=ChromeHeadless --watch=false",
     "test:web": "ng test web --browsers=ChromeHeadless --watch=false",
     "test:mobile": "ng test mobile --browsers=ChromeHeadless --watch=false",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "start:api": "node --env-file=.env server/start.mjs",
+    "test:server": "node --test server/wetter-proxy.test.mjs",
+    "test:ci": "npm run test:server && npm test"
   },
   "prettier": {
     "printWidth": 100,
@@ -35,6 +38,7 @@
     "@angular/forms": "^20.3.0",
     "@angular/platform-browser": "^20.3.0",
     "@angular/router": "^20.3.0",
+    "@fontsource-variable/hanken-grotesk": "5.3.1",
     "@ionic/angular": "^8.8.10",
     "ionicons": "^8.0.13",
     "rxjs": "~7.8.0",
@@ -57,5 +61,9 @@
     "ng-packagr": "^20.3.0",
     "typescript": "~5.9.2",
     "typescript-eslint": "8.46.4"
-  }
+  },
+  "overrides": {
+    "vite": "^7.3.8"
+  },
+  "license": "MIT"
 }

@@ -12,8 +12,8 @@ export const PHASEN_ZYKLUS: readonly Exclude<Phase, 'aus'>[] = [
 
 export const PHASEN_BEZEICHNUNG: Readonly<Record<Phase, string>> = {
   rot: 'Rot',
-  'gruen-kommt': 'Gruen kommt',
-  gruen: 'Gruen',
+  'gruen-kommt': 'Grün kommt',
+  gruen: 'Grün',
   'rot-kommt': 'Rot kommt',
   aus: 'Ampel aus',
 };

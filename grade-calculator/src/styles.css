@@ -1,1 +1,24 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource-variable/archivo/wdth.css';
+
+:root {
+  color-scheme: light;
+
+  --paper: #dfe8e2;
+  --stick: #fbfcfa;
+  --green: #17573f;
+  --ink: #12211b;
+  --red: #b3131a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}

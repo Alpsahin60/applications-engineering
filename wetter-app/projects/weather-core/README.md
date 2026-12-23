@@ -1,18 +1,18 @@
 # weather-core
 
-Geteilte Bibliothek mit Domain-Modell, `WeatherService` und
-`LastLocationStore`. Wird von den Apps `web` und `mobile` konsumiert.
+Gemeinsame Bibliothek der Apps `web` und `mobile`.
 
-Aufbau:
-
-- `models/` &ndash; rohes OpenWeather-Schema und das interne Domain-Modell
-- `storage/` &ndash; SSR-sichere LocalStorage-Kapsel und der `LastLocationStore`
-- `weather/` &ndash; `WeatherService` (HTTP, Mapping, Fehleruebersetzung)
-- `weather-api.config.ts` &ndash; `WEATHER_API_CONFIG` InjectionToken
+- `models/`: OpenWeather-Schema, internes Modell `Weather`, Fehler und Wetterlage
+- `storage/`: SSR-sichere LocalStorage-Kapsel und `LastLocationStore`
+- `weather/`: `WeatherService` (HTTP, Mapping, Fehler) und `WeatherSearch`
+  (Zustand der Ortssuche, pro Komponente bereitgestellt)
+- `ui/`: `wc-temperature-scale` und `wc-weather-icon`, reine Darstellung
+- `weather-api.config.ts`: InjectionToken `WEATHER_API_CONFIG`
+- `../styles/_sky.scss`: Farben nach Wetterlage als Sass-Mixin
 
 Build und Test laufen aus dem Workspace-Root:
 
 ```bash
-ng build weather-core
-ng test  weather-core --browsers=ChromeHeadless --watch=false
+npm run build:lib
+npm run test:lib
 ```

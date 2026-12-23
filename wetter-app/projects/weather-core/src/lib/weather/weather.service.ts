@@ -5,10 +5,10 @@ import { catchError, map } from 'rxjs/operators';
 import { WEATHER_API_CONFIG } from '../weather-api.config';
 import { OpenWeatherResponse } from '../models/openweather-response';
 import { Weather } from '../models/weather';
-import { WeatherError } from '../models/weather-error';
+import { WeatherError, isWeatherError } from '../models/weather-error';
 
 // Zentraler Wetter-Service. Verantwortlich fuer:
-//   - HTTP-Aufruf gegen OpenWeather
+//   - HTTP-Aufruf gegen OpenWeather (direkt oder ueber den eigenen Proxy)
 //   - Mapping auf das Domain-Modell
 //   - Uebersetzung von HTTP-Fehlern in deutsche Nutzermeldungen
 // Hinweis zur Ortswahl "Buchs": Es gibt mehrere Gemeinden dieses Namens in
@@ -32,17 +32,19 @@ export class WeatherService {
       );
     }
 
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('q', trimmed)
-      .set('appid', this.config.apiKey)
       .set('units', 'metric')
       .set('lang', 'de');
+    if (this.config.apiKey) {
+      params = params.set('appid', this.config.apiKey);
+    }
 
     return this.http
       .get<OpenWeatherResponse>(this.config.baseUrl, { params })
       .pipe(
         map((response) => this.toDomain(response)),
-        catchError((error: HttpErrorResponse) =>
+        catchError((error: unknown) =>
           throwError(() => this.toWeatherError(error)),
         ),
       );
@@ -50,10 +52,10 @@ export class WeatherService {
 
   private toDomain(response: OpenWeatherResponse): Weather {
     const condition = response.weather?.[0];
-    if (!condition) {
+    if (!condition || !response.main) {
       throw {
         kind: 'unknown',
-        message: 'Antwort des Wetterdienstes ist unvollstaendig.',
+        message: 'Die Antwort des Wetterdienstes ist unvollständig.',
       } satisfies WeatherError;
     }
 
@@ -64,26 +66,31 @@ export class WeatherService {
       feelsLikeCelsius: Math.round(response.main.feels_like * 10) / 10,
       description: this.capitalize(condition.description),
       iconCode: condition.icon,
-      iconUrl: `https://openweathermap.org/img/wn/${condition.icon}@2x.png`,
       humidityPercent: response.main.humidity,
       windSpeedMps: response.wind?.speed ?? 0,
       observedAt: new Date(response.dt * 1000),
     };
   }
 
-  private toWeatherError(error: HttpErrorResponse): WeatherError {
-    switch (error.status) {
+  private toWeatherError(error: unknown): WeatherError {
+    // toDomain() wirft bereits fertige Domain-Fehler. Die muessen unveraendert
+    // durch, sonst geht ihre Meldung im default-Zweig verloren.
+    if (isWeatherError(error)) {
+      return error;
+    }
+    const status = error instanceof HttpErrorResponse ? error.status : undefined;
+    switch (status) {
       case 0:
         return {
           kind: 'network',
           message:
-            'Verbindung zum Wetterdienst fehlgeschlagen. Bitte Netzwerkverbindung pruefen.',
+            'Verbindung zum Wetterdienst fehlgeschlagen. Bitte Netzwerkverbindung prüfen.',
         };
       case 401:
         return {
           kind: 'unauthorized',
           message:
-            'Zugriff auf den Wetterdienst verweigert. API-Schluessel pruefen.',
+            'Zugriff auf den Wetterdienst verweigert. API-Schlüssel prüfen.',
         };
       case 404:
         return {

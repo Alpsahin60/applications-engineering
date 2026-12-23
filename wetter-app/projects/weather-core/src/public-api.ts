@@ -5,3 +5,7 @@ export * from './lib/models/weather-error';
 export * from './lib/storage/storage.service';
 export * from './lib/storage/last-location.store';
 export * from './lib/weather/weather.service';
+export * from './lib/models/weather-condition';
+export * from './lib/weather/weather-search';
+export * from './lib/ui/weather-icon.component';
+export * from './lib/ui/temperature-scale.component';

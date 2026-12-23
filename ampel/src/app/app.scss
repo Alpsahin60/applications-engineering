@@ -1,38 +1,15 @@
 .seite {
-  min-height: 100dvh;
-  padding: clamp(1.25rem, 4vw, 3rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--abstand-gross);
-}
-
-.kopf {
-  max-width: 760px;
-  width: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: var(--abstand-klein);
-
-  &__kennzeichnung {
-    margin: 0;
-    color: var(--farbe-text-leise);
-    font-size: 0.75rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
+  position: relative;
 
   &__titel {
+    position: absolute;
+    z-index: 1;
+    top: clamp(0.875rem, 3vw, 2.25rem);
+    left: clamp(1rem, 4vw, 3.5rem);
     margin: 0;
-    font-size: clamp(2rem, 4vw, 2.75rem);
-    letter-spacing: -0.02em;
-  }
-
-  &__untertitel {
-    margin: 0;
-    color: var(--farbe-text-leise);
-    max-width: 56ch;
-    align-self: center;
+    color: #fff;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
   }
 }

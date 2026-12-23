@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.skala {
+  --links: 6.5rem;
+  --band: 4.25rem;
+
+  position: relative;
+  height: 100%;
+  min-height: 20rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skala__band {
+  position: absolute;
+  inset: 0 auto 0 var(--links);
+  width: var(--band);
+  overflow: hidden;
+  border-inline: 2px solid currentColor;
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+
+.skala__strich {
+  position: absolute;
+  right: 0;
+  width: 0.7rem;
+  height: 2px;
+  margin-top: -1px;
+  background: currentColor;
+  opacity: 0.6;
+
+  &--fuenf {
+    width: 1.3rem;
+    opacity: 1;
+  }
+
+  &--null {
+    height: 4px;
+    margin-top: -2px;
+  }
+}
+
+.skala__zahl {
+  position: absolute;
+  right: 1.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.skala__gefuehlt,
+.skala__gemessen {
+  position: absolute;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.skala__gefuehlt {
+  left: 0;
+  width: calc(var(--links) - 0.5rem);
+  display: grid;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: right;
+  padding-right: 1rem;
+  transition: top 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  strong {
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  // Zeiger zum Band
+  &::after {
+    content: '';
+    position: absolute;
+    right: -0.375rem;
+    top: calc(50% - 0.3125rem);
+    border: 0.3125rem solid transparent;
+    border-right-width: 0;
+    border-left: 0.5rem solid currentColor;
+  }
+}
+
+.skala__gemessen {
+  top: 50%;
+  left: calc(var(--links) + var(--band) + 1.75rem);
+  font-size: clamp(3.75rem, 17vw, 8rem);
+  font-weight: 300;
+  letter-spacing: -0.045em;
+  line-height: 0.8;
+  white-space: nowrap;
+
+  // Dreieck statt Strich: ein Strich vor der Zahl liest sich als Minus.
+  &::before {
+    content: '';
+    position: absolute;
+    left: -1.5rem;
+    top: calc(50% - 0.5rem);
+    border: 0.5rem solid transparent;
+    border-left-width: 0;
+    border-right: 0.875rem solid currentColor;
+  }
+}
+
+.skala__einheit {
+  font-size: 0.3em;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: 1.35em;
+  margin-left: 0.2em;
+}
+
+@media (max-width: 30rem) {
+  .skala {
+    --links: 4.75rem;
+    --band: 4rem;
+  }
+
+  .skala__gefuehlt {
+    font-size: 0.875rem;
+    padding-right: 0.75rem;
+
+    strong {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skala__gefuehlt {
+    transition: none;
+  }
+}

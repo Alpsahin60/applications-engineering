@@ -1,48 +1,73 @@
-name: grade-calculator CI
+name: CI
 
 on:
   push:
     branches: [main]
     paths:
+      - 'ampel/**'
       - 'grade-calculator/**'
+      - 'wetter-app/**'
       - '.github/workflows/ci.yml'
   pull_request:
     paths:
+      - 'ampel/**'
       - 'grade-calculator/**'
+      - 'wetter-app/**'
       - '.github/workflows/ci.yml'
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  test:
-    name: Lint & green test suite
+  check:
+    name: ${{ matrix.project }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [ampel, grade-calculator, wetter-app]
     defaults:
       run:
-        working-directory: grade-calculator
+        working-directory: ${{ matrix.project }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup Node.js (LTS)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           cache: npm
-          cache-dependency-path: grade-calculator/package-lock.json
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
+      # Die environment-Dateien sind nicht versioniert. Die Vorlage zeigt auf
+      # den Proxy und enthaelt keinen Schluessel, sie genuegt fuer Tests und Build.
+      - name: Create environment files
+        if: matrix.project == 'wetter-app'
+        run: |
+          for app in web mobile; do
+            dir=projects/$app/src/environments
+            cp $dir/environment.example.ts $dir/environment.ts
+          done
+
       - name: Lint
         run: npm run lint
 
-      # Nur die gruene Suite gegen GradeCalculatorFixed: die zwei absichtlich
-      # roten Tests in grade-calculator-test.spec.ts bleiben aussen vor, damit
-      # die oeffentliche Pipeline gruen ist. Vitest laeuft headless (jsdom).
-      - name: Run green test suite
+      # grade-calculator: test:ci laesst grade-calculator-test.spec.ts aus. Dort
+      # sind zwei Tests absichtlich rot, siehe grade-calculator/README.md.
+      - name: Test
         run: npm run test:ci
+
+      - name: Build
+        run: npm run build

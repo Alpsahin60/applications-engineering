@@ -5,7 +5,7 @@ export const LAMPEN_FARBEN: readonly LampenFarbe[] = ['rot', 'gelb', 'gruen'] as
 export const LAMPEN_BEZEICHNUNG: Readonly<Record<LampenFarbe, string>> = {
   rot: 'Rot',
   gelb: 'Gelb',
-  gruen: 'Gruen',
+  gruen: 'Grün',
 };
 
 export function lampeLeuchtet(an: boolean, defekt: boolean): boolean {

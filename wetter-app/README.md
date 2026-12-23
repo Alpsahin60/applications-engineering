@@ -1,106 +1,105 @@
-# weather-buchs
+# Wetter
 
-Wetter-Anzeige fuer Buchs SG (und beliebige weitere Orte) auf Basis der
-OpenWeather-API. Das Repository enthaelt ein Angular-Workspace mit drei
-Projekten:
+Aktuelles Wetter für Buchs SG und beliebige weitere Orte, auf Basis der
+OpenWeather-API. Ein Angular-Workspace mit drei Projekten und einem Proxy:
 
-- `weather-core` &ndash; geteilte Bibliothek mit Domain-Modell, `WeatherService`
-  und `LastLocationStore` (LocalStorage-Kapsel).
-- `web` &ndash; klassische Angular-Web-App (Desktop &amp; Mobile-Web).
-- `mobile` &ndash; Ionic-Variante derselben App; nutzt die identische Logik-Schicht
-  aus `weather-core`.
+- `weather-core`: gemeinsame Bibliothek mit Domain-Modell, Suche,
+  Fehlerübersetzung und den Darstellungen für Temperatur und Wettersymbol
+- `web`: Angular-Web-App
+- `mobile`: Ionic-Variante auf derselben Bibliothek
+- `server`: kleiner Node-Proxy, der den API-Schlüssel hält
 
 ## Voraussetzungen
 
-- Node.js &ge; 22.15
-- npm &ge; 10
-- Google Chrome (lokal installiert) fuer die Unit-Tests
+- Node.js 22.15 oder neuer
+- Chrome oder Chromium für die Unit-Tests
+- ein kostenloser Schlüssel von [openweathermap.org](https://openweathermap.org)
 
-## Installation
+## Einrichten
 
 ```bash
-npm install
+npm ci
+
+# Schlüssel für den Proxy, danach in .env eintragen
+cp .env.example .env
+
+# Konfiguration der Apps
+for app in web mobile; do
+  dir=projects/$app/src/environments
+  cp $dir/environment.example.ts $dir/environment.ts
+  cp $dir/environment.example.ts $dir/environment.development.ts
+done
 ```
 
-## API-Schluessel einrichten
+`.env` und die kopierten `environment`-Dateien sind in `.gitignore` eingetragen.
 
-Die echten `environment.ts`-Dateien werden nicht versioniert. Im Repo liegt je
-App eine Vorlage `environment.example.ts`. Vor dem ersten Build einmalig
-kopieren und den eigenen OpenWeather-Key eintragen:
+## Starten
+
+In zwei Terminals:
 
 ```bash
-cp projects/web/src/environments/environment.example.ts \
-   projects/web/src/environments/environment.ts
-cp projects/web/src/environments/environment.example.ts \
-   projects/web/src/environments/environment.development.ts
-
-cp projects/mobile/src/environments/environment.example.ts \
-   projects/mobile/src/environments/environment.ts
-cp projects/mobile/src/environments/environment.example.ts \
-   projects/mobile/src/environments/environment.development.ts
+npm run start:api      # Proxy auf http://127.0.0.1:3000
+npm start              # Web-App auf http://localhost:4200
 ```
 
-Anschliessend in den vier kopierten Dateien `YOUR_OPENWEATHER_API_KEY` durch
-den eigenen Schluessel von [openweathermap.org](https://openweathermap.org)
-ersetzen. Der Schluessel wird zur Laufzeit ueber den Injection-Token
-`WEATHER_API_CONFIG` aus `weather-core` bereitgestellt, sodass der
-`WeatherService` selbst keinen Modul-Globalen Zustand benoetigt und in Tests
-beliebig austauschbar bleibt.
+`npm run start:mobile` startet statt der Web-App die Ionic-Variante. Der
+Entwicklungsserver leitet `/api` an den Proxy weiter (`proxy.conf.json`).
 
-## Entwicklungsserver
+## API-Schlüssel
 
-```bash
-npm start            # Web-Variante  -> http://localhost:4200
-npm run start:mobile # Ionic-Variante -> http://localhost:4200
+> **Warnung:** Alles, was in `environment.ts` steht, landet im ausgelieferten
+> JavaScript. Ein dort eingetragener API-Schlüssel ist für jede Besucherin und
+> jeden Besucher lesbar, auch wenn die Datei nicht im Repository liegt.
+
+Die Vorlage zeigt deshalb auf den Proxy in `server/`:
+
+```
+Browser  --/api/weather?q=Buchs-->  Proxy  --q, appid-->  api.openweathermap.org
 ```
 
-## Builds
+Der Proxy übernimmt nur den Parameter `q`, kennt genau ein Ziel, speichert
+Antworten zehn Minuten zwischen und begrenzt die Anfragen pro Minute. Er
+kommt ohne zusätzliche Pakete aus. Es ist ein bewusst kleines Beispiel: Für den
+öffentlichen Betrieb gehören TLS und eine Begrenzung pro Absender davor.
+
+Im Produktivbetrieb muss `/api/weather` unter derselben Adresse erreichbar sein
+wie die App. Sonst trägt man in `baseUrl` die volle Adresse des Proxys ein und
+erlaubt dort den Ursprung per CORS.
+
+Für einen schnellen lokalen Versuch geht es auch ohne Proxy: `baseUrl` auf die
+OpenWeather-Adresse setzen und `apiKey` ergänzen. So gebaut nie veröffentlichen.
+
+## Tests, Lint und Build
 
 ```bash
-npm run build        # Library + Web + Mobile (Production)
-npm run build:web
-npm run build:mobile
-npm run build:lib
-```
-
-## Tests
-
-Headless Chrome, ohne Watch-Mode:
-
-```bash
-npm test             # alle Projekte hintereinander
-npm run test:lib
-npm run test:web
-npm run test:mobile
-```
-
-Unter Windows sollte die Umgebungsvariable `CHROME_BIN` auf die installierte
-`chrome.exe` zeigen, falls Karma den Browser nicht automatisch findet.
-
-## Lint
-
-```bash
+npm run test:ci        # Proxy, Bibliothek und beide Apps
+npm run test:server    # nur der Proxy
+npm run test:lib       # nur weather-core, ebenso test:web und test:mobile
 npm run lint
+npm run build          # Bibliothek, Web und Mobile
 ```
+
+Findet Karma den Browser nicht, zeigt `CHROME_BIN` auf die Chrome-Datei.
 
 ## Architektur
 
 ```
 projects/
-  weather-core/   Bibliothek (Models, Service, Storage, Config-Token)
-  web/            Angular-Web-App, konsumiert weather-core
-  mobile/         Ionic-Angular-App, konsumiert weather-core
+  weather-core/   Modelle, WeatherService, WeatherSearch, Storage, UI-Bausteine
+  web/            Web-App, konsumiert weather-core
+  mobile/         Ionic-App, konsumiert weather-core
+server/           Proxy vor OpenWeather
 ```
 
-- `WeatherService` ruft `GET /data/2.5/weather` mit `units=metric` (°C) und
-  `lang=de` (deutsche Beschreibung) auf und mappt die Antwort auf das interne
-  Modell `Weather`. Das Wetter-Icon wird aus dem Code in
-  `https://openweathermap.org/img/wn/{icon}@2x.png` aufgeloest.
-- HTTP-Fehler werden in eine kleine Domain-Variante `WeatherError`
-  uebersetzt; die UI rendert ausschliesslich deutsche Texte.
-- Der Default-Ort ist `Buchs,CH`. OpenWeather liefert dafuer konsistent
-  Buchs&nbsp;SG (lat &asymp; 47.167, lon &asymp; 9.478) zurueck.
-- `LastLocationStore` persistiert die zuletzt gewaehlte Eingabe im
-  LocalStorage und stellt sie beim naechsten Start wieder her.
-- Die UI ist Signals-basiert und nutzt das neue Control-Flow (`@if`/`@else`),
-  Standalone-Components und `inject()`.
+- `WeatherService` fragt `/data/2.5/weather` mit `units=metric` und `lang=de` ab
+  und übersetzt die Antwort in das interne Modell `Weather`.
+- HTTP-Fehler werden zu `WeatherError` mit deutscher Meldung. Die Oberfläche
+  sieht nie einen `HttpErrorResponse`.
+- `WeatherSearch` hält den Zustand der Suche für beide Apps. Eine neue Suche
+  bricht die laufende per `switchMap` ab, damit eine verspätete Antwort nicht
+  die neuere überschreibt.
+- `LastLocationStore` merkt sich den letzten erfolgreich geladenen Ort im
+  LocalStorage.
+- Farben und Symbol folgen der Wetterlage (`skyOf`, `conditionOf`). Die Farben
+  liegen einmal in `weather-core/styles/_sky.scss`.
+- Voreingestellt ist `Buchs,CH`. OpenWeather liefert dafür Buchs SG.

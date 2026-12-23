@@ -1,0 +1,61 @@
+:host {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  // Derselbe Daemmerungshimmel wie in der Szene, damit der Wechsel von 2D auf
+  // 3D nicht springt.
+  background:
+    linear-gradient(transparent 71.9%, var(--asphalt) 72%),
+    linear-gradient(#101a33 0%, #2b3d63 38%, #7d6a80 60%, #d99a72 72%);
+}
+
+.leinwand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 700ms ease;
+
+  &--sichtbar {
+    opacity: 1;
+  }
+}
+
+.gehaeuse {
+  --lampe-groesse: clamp(4.5rem, 13vmin, 7.5rem);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #14171b;
+  border: 3px solid #e9ecef;
+  border-radius: 1.25rem;
+
+  // Mast
+  &::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 0.5rem);
+    width: 1rem;
+    height: 100vh;
+    background: #30353b;
+  }
+}
+
+@media (min-width: 60rem) {
+  // Platz fuer die Bedientafel rechts
+  .gehaeuse {
+    left: -15%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leinwand {
+    transition: none;
+  }
+}

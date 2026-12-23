@@ -2,9 +2,11 @@
 @import '@ionic/angular/css/normalize.css';
 @import '@ionic/angular/css/structure.css';
 @import '@ionic/angular/css/typography.css';
-@import '@ionic/angular/css/display.css';
 @import '@ionic/angular/css/padding.css';
-@import '@ionic/angular/css/text-alignment.css';
-@import '@ionic/angular/css/text-transformation.css';
-@import '@ionic/angular/css/flex-utils.css';
-@import '@ionic/angular/css/palettes/dark.system.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+// Die Farben kommen je Wetterlage aus weather-core/styles, deshalb ohne
+// Dark-Palette von Ionic: sonst mischen sich zwei Farbsysteme.
+:root {
+  --ion-font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
+}
