@@ -22,3 +22,8 @@ yarn-error.log*
 # Sekrete
 */projects/**/environments/environment.ts
 */projects/**/environments/environment.development.ts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
